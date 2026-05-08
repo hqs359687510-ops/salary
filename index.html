@@ -1,0 +1,60 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>员工工资查询</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        body { font-family: -apple-system, sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 30px 15px; }
+        .box { background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { text-align: center; color: #1a1a1a; margin-bottom: 20px; font-size: 20px; }
+        input { width: 100%; padding: 14px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; -webkit-appearance: none; }
+        button { width: 100%; padding: 14px; background: #007AFF; color: #fff; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; font-weight: bold; }
+        button:active { background: #005bb5; opacity: 0.9; }
+        #res { margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px; display: none; line-height: 2; border-left: 5px solid #34c759; font-size: 15px; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>薪资明细查询系统</h2>
+        <input type="text" id="n" placeholder="输入姓名" autocomplete="off">
+        <input type="password" id="p" placeholder="输入查询密码" autocomplete="off">
+        <button onclick="q()">立即安全查询</button>
+        <div id="res"></div>
+    </div>
+    <script>
+        const db = {"\u9ec4\u4ec1\u4e1c": "2mInnwZea/ok2vsswfU8vU6L5gFs2X9GDxMCC+O4u5FXqKLZ6AxZjhKpNMMjP2FfXc/ZNrYNOGC/l5LoZKm6AVC3uM5H0psMwjriLZzJXkhHUB6CVdPi7gO52O9ZbxpuUrMEAV3st8bcr/YTbSpFiyPv63NMAjZgodf+kCncNfs=", "\u4f55\u6865\u751f": "jNEDbOcyw/XowFcKUw9t/rjqaYrlfJzPoewrs/rfxf6lFx5WOAsgZit+VIQmU4qI0RQil955XH+WlOiaek2gPaGSDczSOQHnc2bkKCtnK5uwfscMOAiOkm23si8EC+y5TqYWyE1Y7P2+0Nmaf8MAI59voLBhvJlzr0i0ya5Mmxk="};
+        function q() {
+            const n = document.getElementById('n').value.trim();
+            const p = document.getElementById('p').value.trim();
+            const res = document.getElementById('res');
+            res.style.display = "none";
+            
+            if(!db[n]) { alert("未找到该姓名对应的记录"); return; }
+            
+            try {
+                // 前端解密逻辑：必须与后端 PBKDF2 参数完全一致
+                const key = CryptoJS.PBKDF2(n + p, CryptoJS.enc.Utf8.parse('salt'), { keySize: 256/32, iterations: 1000 });
+                const dec = CryptoJS.AES.decrypt(db[n], key, { 
+                    iv: CryptoJS.enc.Utf8.parse('0123456789abcdef'), 
+                    mode: CryptoJS.mode.CBC, 
+                    padding: CryptoJS.pad.Pkcs7 
+                });
+                
+                const out = dec.toString(CryptoJS.enc.Utf8);
+                if(out && out.length > 0) {
+                    res.innerHTML = out;
+                    res.style.display = "block";
+                } else {
+                    alert("密码错误，解密失败");
+                }
+            } catch(e) {
+                alert("查询出错，请重试");
+            }
+        }
+    </script>
+</body>
+</html>
